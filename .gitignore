@@ -1,0 +1,30 @@
+# Environment files
+.env
+.env.*
+.env.example
+
+# Local overrides
+*.local
+*.override
+
+# Secrets and credentials
+secrets/
+credentials/
+**/*secret*
+**/*credential*
+**/*password*
+**/*passwd*
+**/*token*
+**/*apikey*
+**/*api-key*
+**/*private-key*
+**/*client-secret*
+
+# Common generated files
+*.log
+*.tmp
+*.swp
+
+# Python cache if API examples are added later
+__pycache__/
+*.pyc
