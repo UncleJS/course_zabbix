@@ -8,13 +8,15 @@ This repository is a complete, self-paced Zabbix course with instructor support 
 
 ## Table of Contents
 
-- [Audience](#audience)
-- [What You Will Learn](#what-you-will-learn)
-- [Course Path](#course-path)
-- [Start Here](#start-here)
-- [Repository Layout](#repository-layout)
-- [Prerequisites](#prerequisites)
-- [Completion Standard](#completion-standard)
+- [Zabbix From Beginner to Expert](#zabbix-from-beginner-to-expert)
+  - [Table of Contents](#table-of-contents)
+  - [Audience](#audience)
+  - [What You Will Learn](#what-you-will-learn)
+  - [Course Path](#course-path)
+  - [Start Here](#start-here)
+  - [Repository Layout](#repository-layout)
+  - [Prerequisites](#prerequisites)
+  - [Completion Standard](#completion-standard)
 
 The course standardizes on these choices:
 
