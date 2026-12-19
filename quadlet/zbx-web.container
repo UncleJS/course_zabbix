@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 UncleJS
+#
+# Zabbix frontend 8.0 (nginx + PHP-FPM) on 8080 inside the pod, published as 12200.
+
+[Unit]
+Description=Zabbix course lab frontend (zbx-web)
+Wants=zbx-server.service
+After=zbx-mariadb.service zbx-server.service
+
+[Container]
+ContainerName=zbx-web
+Image=docker.io/zabbix/zabbix-web-nginx-mysql:alpine-8.0.0
+Pull=missing
+Pod=zbx-core.pod
+Label=io.course-zabbix=true
+Environment=TZ=UTC
+Environment=PHP_TZ=UTC
+Environment=ZBX_SERVER_HOST=127.0.0.1
+Environment=ZBX_SERVER_PORT=10051
+Environment="ZBX_SERVER_NAME=Zabbix Course Lab"
+Environment=DB_SERVER_HOST=127.0.0.1
+Environment=DB_SERVER_PORT=3306
+Environment=MYSQL_DATABASE=zabbix
+Environment=MYSQL_USER=zabbix
+Secret=zbx-db-password,type=env,target=MYSQL_PASSWORD
+HealthCmd=curl -fsS -o /dev/null http://127.0.0.1:8080/
+HealthInterval=15s
+HealthRetries=20
+HealthStartPeriod=120s
+
+[Service]
+Restart=on-failure
+TimeoutStartSec=300

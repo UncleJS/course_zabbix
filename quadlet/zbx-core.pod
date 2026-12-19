@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 UncleJS
+#
+# Core pod: MariaDB, Zabbix server, frontend, agent 2 and the webhook sink share
+# one network namespace and talk over 127.0.0.1. MariaDB (3306) is never published.
+
+[Unit]
+Description=Zabbix course lab core pod (zbx-core)
+
+[Pod]
+PodName=zbx-core
+Network=zbx-net.network
+# Name the pod answers to on zbx-net (used by targets, proxies, gateways).
+NetworkAlias=zbx-server
+HostName=zbx-server
+# Fixed address: the server (and the toolbox) always appear as 10.89.120.10 on zbx-net.
+IP=10.89.120.10
+Label=io.course-zabbix=true
+# Host ports are bound to 127.0.0.1 only, so the lab is not reachable from the LAN.
+# Frontend
+PublishPort=127.0.0.1:12200:8080
+# Zabbix server trapper (zabbix_sender / external active agents)
+PublishPort=127.0.0.1:12202:10051
+# Webhook sink
+PublishPort=127.0.0.1:12209:8090

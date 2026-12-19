@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 UncleJS
+#
+# Database of the upgrade rehearsal. Same secrets as the core lab, own volume.
+# zbx-backup is mounted at /backup for the pre-upgrade dump.
+
+[Unit]
+Description=Zabbix upgrade rehearsal database (zbx-upg-mariadb)
+
+[Container]
+ContainerName=zbx-upg-mariadb
+Image=docker.io/library/mariadb:11.8
+Pull=missing
+Pod=zbx-upg.pod
+Label=io.course-zabbix=true
+Environment=TZ=UTC
+Environment=MARIADB_DATABASE=zabbix
+Environment=MARIADB_USER=zabbix
+Environment=MARIADB_AUTO_UPGRADE=1
+Environment=MARIADB_INITDB_SKIP_TZINFO=1
+Secret=zbx-db-password,type=env,target=MARIADB_PASSWORD
+Secret=zbx-db-root-password,type=env,target=MARIADB_ROOT_PASSWORD
+Volume=zbx-upg-mariadb-data.volume:/var/lib/mysql
+Volume=zbx-backup.volume:/backup
+Exec=--character-set-server=utf8mb4 --collation-server=utf8mb4_bin --default-time-zone=+00:00 --skip-name-resolve
+HealthCmd=healthcheck.sh --connect --innodb_initialized
+HealthInterval=10s
+HealthRetries=30
+HealthStartPeriod=120s
+Notify=healthy
+
+[Service]
+Restart=on-failure
+TimeoutStartSec=600

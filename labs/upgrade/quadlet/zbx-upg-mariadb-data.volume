@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 UncleJS
+
+[Unit]
+Description=MariaDB data for the upgrade rehearsal (zbx-upg-mariadb-data)
+
+[Volume]
+VolumeName=zbx-upg-mariadb-data
+Label=io.course-zabbix=true

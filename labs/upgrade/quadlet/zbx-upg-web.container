@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 UncleJS
+#
+# Upgrade rehearsal frontend (http://127.0.0.1:12212). Its version must match
+# the server, so the upgrade script switches both together (drop-in
+# zbx-upg-web.container.d/image.conf next to the installed copy).
+
+[Unit]
+Description=Zabbix upgrade rehearsal frontend (zbx-upg-web)
+Wants=zbx-upg-server.service
+After=zbx-upg-mariadb.service zbx-upg-server.service
+
+[Container]
+ContainerName=zbx-upg-web
+Image=docker.io/zabbix/zabbix-web-nginx-mysql:alpine-7.0.32
+Pull=missing
+Pod=zbx-upg.pod
+Label=io.course-zabbix=true
+Environment=TZ=UTC
+Environment=PHP_TZ=UTC
+Environment=ZBX_SERVER_HOST=127.0.0.1
+Environment="ZBX_SERVER_NAME=Zabbix Upgrade Rehearsal"
+Environment=DB_SERVER_HOST=127.0.0.1
+Environment=DB_SERVER_PORT=3306
+Environment=MYSQL_DATABASE=zabbix
+Environment=MYSQL_USER=zabbix
+Secret=zbx-db-password,type=env,target=MYSQL_PASSWORD
+HealthCmd=curl -fsS -o /dev/null http://127.0.0.1:8080/
+HealthInterval=15s
+HealthRetries=20
+HealthStartPeriod=120s
+
+[Service]
+Restart=on-failure
+TimeoutStartSec=300

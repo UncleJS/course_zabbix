@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 UncleJS
+#
+# Agent 2 for the default "Zabbix server" host (interface 127.0.0.1:10050).
+
+[Unit]
+Description=Zabbix course lab agent for the server host (zbx-agent)
+After=zbx-server.service
+
+[Container]
+ContainerName=zbx-agent
+Image=docker.io/zabbix/zabbix-agent2:alpine-8.0.0
+Pull=missing
+Pod=zbx-core.pod
+Label=io.course-zabbix=true
+Environment=TZ=UTC
+Environment="ZBX_HOSTNAME=Zabbix server"
+Environment=ZBX_SERVER_HOST=127.0.0.1
+Environment=ZBX_REFRESHACTIVECHECKS=10
+
+[Service]
+Restart=on-failure

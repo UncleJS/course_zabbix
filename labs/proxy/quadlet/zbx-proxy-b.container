@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 UncleJS
+#
+# Module 09: active Zabbix proxy b (SQLite3) on zbx-net. It connects to the
+# server as zbx-server:10051. Register it in the frontend as "zbx-proxy-b"
+# (Administration -> Proxies, mode Active). Started by: scripts/start.sh --with proxy
+
+[Unit]
+Description=Zabbix course lab proxy b (zbx-proxy-b)
+After=zbx-core-pod.service
+
+[Container]
+ContainerName=zbx-proxy-b
+HostName=zbx-proxy-b
+Image=docker.io/zabbix/zabbix-proxy-sqlite3:alpine-8.0.0
+Pull=missing
+Network=zbx-net.network
+Label=io.course-zabbix=true
+Environment=TZ=UTC
+Environment=ZBX_PROXYMODE=0
+Environment=ZBX_HOSTNAME=zbx-proxy-b
+Environment=ZBX_SERVER_HOST=zbx-server
+Environment=ZBX_SERVER_PORT=10051
+# Fetch configuration often so lab changes arrive within seconds.
+Environment=ZBX_PROXYCONFIGFREQUENCY=10
+# Keep up to 1 hour of data while the server is unreachable.
+Environment=ZBX_PROXYOFFLINEBUFFER=1
+HealthCmd=nc -z 127.0.0.1 10051
+HealthInterval=15s
+HealthRetries=10
+HealthStartPeriod=60s
+
+[Service]
+Restart=on-failure

@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 UncleJS
+#
+# Optional: SNMP trap receiver (snmptrapd + Zabbix trap handler) on zbx-net.
+# Traps arrive on 1162/udp (host 127.0.0.1:12210/udp) and are written to the shared
+# volume zbx-snmptraps-data, which zbx-server reads (ZBX_ENABLE_SNMP_TRAPS=true).
+# Started by: scripts/start.sh --with snmptraps
+
+[Unit]
+Description=Zabbix course lab SNMP trap receiver (zbx-snmptraps)
+After=zbx-core-pod.service
+
+[Container]
+ContainerName=zbx-snmptraps
+HostName=zbx-snmptraps
+Image=docker.io/zabbix/zabbix-snmptraps:alpine-8.0.0
+Pull=missing
+Network=zbx-net.network
+Label=io.course-zabbix=true
+Environment=TZ=UTC
+Volume=zbx-snmptraps-data.volume:/var/lib/zabbix/snmptraps
+PublishPort=127.0.0.1:12210:1162/udp
+
+[Service]
+Restart=on-failure

@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 UncleJS
+#
+# Webhook sink for the Zabbix course lab (media type / webhook labs).
+FROM docker.io/library/python:3.14-alpine
+LABEL io.course-zabbix=true \
+      org.opencontainers.image.title="zbx-webhook-sink" \
+      org.opencontainers.image.licenses="AGPL-3.0-or-later"
+RUN adduser -D -H -u 10090 sink
+COPY --chmod=0444 sink.py /app/sink.py
+USER 10090
+ENV PYTHONUNBUFFERED=1 SINK_PORT=8090
+EXPOSE 8090
+CMD ["python3", "-I", "/app/sink.py"]
