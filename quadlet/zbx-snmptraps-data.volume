@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 UncleJS
+
+[Unit]
+Description=SNMP trap file shared by zbx-snmptraps and zbx-server (zbx-snmptraps-data)
+
+[Volume]
+VolumeName=zbx-snmptraps-data
+Label=io.course-zabbix=true

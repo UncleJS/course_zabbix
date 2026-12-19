@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 UncleJS
+#
+# Monitored target c: agent 2 on zbx-net, reached by the server as
+# zbx-target-c:10050 (no host port). Active checks go to zbx-server:10051
+# (ZBX_SERVER_HOST is used for both passive and active lists).
+# Passive checks are allowed from the whole lab subnet (server and proxies).
+# Target c has stress-ng installed for "noisy" trigger labs, for example:
+#   podman exec zbx-target-c stress-ng --cpu 1 --timeout 120s
+
+[Unit]
+Description=Zabbix course lab target c (zbx-target-c)
+After=zbx-core-pod.service
+
+[Container]
+ContainerName=zbx-target-c
+HostName=zbx-target-c
+Image=localhost/zbx-target-noisy:latest
+Pull=never
+Network=zbx-net.network
+Label=io.course-zabbix=true
+Environment=TZ=UTC
+Environment=ZBX_HOSTNAME=zbx-target-c
+Environment=ZBX_SERVER_HOST=zbx-server
+Environment=ZBX_PASSIVESERVERS=10.89.120.0/24
+Environment=ZBX_REFRESHACTIVECHECKS=10
+Environment="ZBX_METADATA=course-lab linux"
+
+[Service]
+Restart=on-failure

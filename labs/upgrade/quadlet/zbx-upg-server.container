@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 UncleJS
+#
+# Upgrade rehearsal server. Starts on 7.0. labs/upgrade/upgrade-lab.sh upgrade
+# does not edit this file: it adds the drop-in zbx-upg-server.container.d/image.conf
+# (Image=...:alpine-8.0.0) next to the installed copy; rollback/reset remove it.
+
+[Unit]
+Description=Zabbix upgrade rehearsal server (zbx-upg-server)
+Requires=zbx-upg-mariadb.service
+After=zbx-upg-mariadb.service
+
+[Container]
+ContainerName=zbx-upg-server
+Image=docker.io/zabbix/zabbix-server-mysql:alpine-7.0.32
+Pull=missing
+Pod=zbx-upg.pod
+Label=io.course-zabbix=true
+Environment=TZ=UTC
+Environment=DB_SERVER_HOST=127.0.0.1
+Environment=DB_SERVER_PORT=3306
+Environment=MYSQL_DATABASE=zabbix
+Environment=MYSQL_USER=zabbix
+Secret=zbx-db-password,type=env,target=MYSQL_PASSWORD
+HealthCmd=nc -z 127.0.0.1 10051
+HealthInterval=10s
+HealthRetries=60
+HealthStartPeriod=600s
+
+[Service]
+Restart=on-failure
+TimeoutStartSec=900
+TimeoutStopSec=90

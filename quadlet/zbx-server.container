@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 UncleJS
+#
+# Zabbix server 8.0. Creates the schema on first start (the database and the
+# zabbix user are created by zbx-mariadb). It never gets the root password.
+
+[Unit]
+Description=Zabbix course lab server (zbx-server)
+Requires=zbx-mariadb.service
+After=zbx-mariadb.service
+
+[Container]
+ContainerName=zbx-server
+Image=docker.io/zabbix/zabbix-server-mysql:alpine-8.0.0
+Pull=missing
+Pod=zbx-core.pod
+Label=io.course-zabbix=true
+Environment=TZ=UTC
+Environment=DB_SERVER_HOST=127.0.0.1
+Environment=DB_SERVER_PORT=3306
+Environment=MYSQL_DATABASE=zabbix
+Environment=MYSQL_USER=zabbix
+Secret=zbx-db-password,type=env,target=MYSQL_PASSWORD
+Environment=ZBX_LISTENPORT=10051
+# Short cache refresh so lab changes show up quickly.
+Environment=ZBX_CACHEUPDATEFREQUENCY=10
+# Optional labs: Java gateway and SNMP traps (harmless when not running).
+Environment=ZBX_JAVAGATEWAY=zbx-java-gateway
+Environment=ZBX_JAVAGATEWAYPORT=10052
+Environment=ZBX_STARTJAVAPOLLERS=1
+Environment=ZBX_ENABLE_SNMP_TRAPS=true
+Volume=zbx-snmptraps-data.volume:/var/lib/zabbix/snmptraps
+HealthCmd=nc -z 127.0.0.1 10051
+HealthInterval=10s
+HealthRetries=30
+HealthStartPeriod=300s
+
+[Service]
+Restart=on-failure
+TimeoutStartSec=600
+TimeoutStopSec=90

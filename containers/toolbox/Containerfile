@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 UncleJS
+#
+# Toolbox for API, database and SNMP labs. Run it inside the core pod with
+# scripts/toolbox.sh so 127.0.0.1 reaches the frontend (8080) and MariaDB (3306).
+FROM docker.io/library/alpine:3.25
+LABEL io.course-zabbix=true \
+      org.opencontainers.image.title="zbx-toolbox" \
+      org.opencontainers.image.licenses="AGPL-3.0-or-later"
+RUN apk add --no-cache bash curl jq mariadb-client net-snmp-tools ca-certificates \
+ && adduser -D -u 10091 student
+COPY --chmod=0555 zapi /usr/local/bin/zapi
+USER 10091
+WORKDIR /home/student
+ENV ZBX_API_URL=http://127.0.0.1:8080/api_jsonrpc.php \
+    ZBX_USER=Admin \
+    SNMP_PERSISTENT_DIR=/home/student/.snmp
+CMD ["bash"]

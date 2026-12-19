@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 UncleJS
+#
+# Module 11 upgrade rehearsal: a separate, throw-away Zabbix 7.0 stack that is
+# upgraded to 8.0 by labs/upgrade/upgrade-lab.sh. Frontend on 127.0.0.1:12212.
+
+[Unit]
+Description=Zabbix course upgrade rehearsal pod (zbx-upg)
+
+[Pod]
+PodName=zbx-upg
+Label=io.course-zabbix=true
+PublishPort=127.0.0.1:12212:8080

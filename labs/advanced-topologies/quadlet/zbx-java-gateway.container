@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 UncleJS
+#
+# Optional: Zabbix Java gateway on zbx-net. zbx-server already points at it
+# (ZBX_JAVAGATEWAY=zbx-java-gateway, 1 Java poller) and reaches it on zbx-net,
+# so no host port is published (12211 stays reserved). Started by:
+#   scripts/start.sh --with java
+
+[Unit]
+Description=Zabbix course lab Java gateway (zbx-java-gateway)
+After=zbx-core-pod.service
+
+[Container]
+ContainerName=zbx-java-gateway
+HostName=zbx-java-gateway
+Image=docker.io/zabbix/zabbix-java-gateway:alpine-8.0.0
+Pull=missing
+Network=zbx-net.network
+Label=io.course-zabbix=true
+Environment=TZ=UTC
+Environment=ZBX_START_POLLERS=2
+# Accept requests from the server and proxies on zbx-net (default is 127.0.0.1 only).
+Environment=ZBX_SERVER=10.89.120.0/24
+
+[Service]
+Restart=on-failure

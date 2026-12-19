@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 UncleJS
+#
+# zapi - call the Zabbix 8.0 JSON-RPC API from the lab toolbox.
+#
+#   zapi <method> [params-json]
+#
+# Auth: uses $ZBX_TOKEN (API token or session id) as a Bearer token if set;
+# otherwise logs in with $ZBX_USER / $ZBX_PASSWORD (default Admin / zabbix).
+# apiinfo.version and user.login are sent without auth.
+set -euo pipefail
+
+usage() { sed -n '5,12p' "$0" | sed 's/^# \{0,1\}//'; }
+[[ $# -ge 1 ]] || { usage; exit 2; }
+[[ "$1" == "-h" || "$1" == "--help" ]] && { usage; exit 0; }
+
+method="$1"
+params="${2:-{\}}"
+url="${ZBX_API_URL:-http://127.0.0.1:8080/api_jsonrpc.php}"
+
+call() { # $1 method, $2 params, $3 optional bearer
+  local body hdr=()
+  body="$(jq -cn --arg m "$1" --argjson p "$2" '{jsonrpc:"2.0",method:$m,params:$p,id:1}')"
+  [[ -n "${3:-}" ]] && hdr=(-H "Authorization: Bearer $3")
+  curl -sS -X POST -H 'Content-Type: application/json-rpc' "${hdr[@]}" -d "$body" "$url"
+}
+
+case "$method" in
+  apiinfo.version|user.login)
+    call "$method" "$params" | jq . ;;
+  *)
+    token="${ZBX_TOKEN:-}"
+    if [[ -z "$token" ]]; then
+      login="$(jq -cn --arg u "${ZBX_USER:-Admin}" --arg p "${ZBX_PASSWORD:-zabbix}" '{username:$u,password:$p}')"
+      token="$(call user.login "$login" | jq -r '.result // empty')"
+      [[ -n "$token" ]] || { echo "zapi: login failed (set ZBX_USER/ZBX_PASSWORD or ZBX_TOKEN)" >&2; exit 1; }
+    fi
+    call "$method" "$params" "$token" | jq . ;;
+esac

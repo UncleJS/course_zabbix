@@ -1,8 +1,9 @@
 # Port Map
 
-[![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/license-CC--BY--NC--SA%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
-[![Zabbix 7.0 LTS](https://img.shields.io/badge/Zabbix-7.0%20LTS-d40000.svg)](https://www.zabbix.com/)
-[![Infrastructure: Podman Pods](https://img.shields.io/badge/Infrastructure-Podman%20Pods-0099e5.svg)](https://podman.io/)
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](../LICENSE)
+[![Zabbix 8.0 LTS](https://img.shields.io/badge/Zabbix-8.0%20LTS-d40000.svg)](https://www.zabbix.com/documentation/8.0/en/manual)
+[![MariaDB 11.8 LTS](https://img.shields.io/badge/MariaDB-11.8%20LTS-003545.svg)](https://mariadb.org/)
+[![Podman Quadlet](https://img.shields.io/badge/Podman-Quadlet-892CA0.svg)](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
 
 ## Table of Contents
 
@@ -11,44 +12,36 @@
 
 ## Port Allocation
 
-All host-published ports in this course must stay within `12200-12220`.
+All host-published ports in this course stay within `12200-12220` and are bound to `127.0.0.1` only (`PublishPort=127.0.0.1:<host>:<container>`), so the lab is not reachable from other machines.
 
-| Host port | Protocol | Container service | Default internal port | Purpose |
-| --- | --- | --- | --- | --- |
-| 12200 | TCP | Zabbix web frontend HTTP | 8080 | Main learner entry point |
-| 12201 | TCP | Zabbix web frontend HTTPS | 8443 | Optional HTTPS lab |
-| 12202 | TCP | Zabbix server trapper | 10051 | Server listener for active agents and senders |
-| 12203 | TCP | MySQL | 3306 | Debugging and admin access |
-| 12204 | TCP | Core pod Zabbix agent | 10050 | Passive checks against the core stack |
-| 12205 | TCP | Target host A agent | 10050 | Passive checks for target A |
-| 12206 | TCP | Target host B agent | 10050 | Passive checks for target B |
-| 12207 | TCP | Target host C agent | 10050 | Passive checks for target C |
-| 12208 | TCP | Zabbix proxy | 10051 | Advanced proxy lab |
-| 12209 | TCP | Webhook receiver | 8081 | Test sink for actions and webhooks |
-| 12210 | UDP | SNMP trap receiver | 1162 | Optional SNMP trap lab |
-| 12211 | TCP | Java gateway | 10052 | Optional Java monitoring lab |
-| 12212 | TCP | Reserved | n/a | Capstone use |
-| 12213 | TCP | Reserved | n/a | Capstone use |
-| 12214 | TCP | Reserved | n/a | Capstone use |
-| 12215 | TCP | Reserved | n/a | Capstone use |
-| 12216 | TCP | Reserved | n/a | Capstone use |
-| 12217 | TCP | Reserved | n/a | Capstone use |
-| 12218 | TCP | Reserved | n/a | Capstone use |
-| 12219 | TCP | Reserved | n/a | Capstone use |
-| 12220 | TCP | Reserved | n/a | Capstone use |
+| Host port | Protocol | Container service | Internal port | Purpose | Status |
+| --- | --- | --- | --- | --- | --- |
+| 12200 | TCP | `zbx-web` | 8080 | Main learner entry, <http://127.0.0.1:12200> | Published |
+| 12201 | TCP | `zbx-web` | 8443 | Optional HTTPS lab | Reserved (not published by default) |
+| 12202 | TCP | `zbx-server` | 10051 | Trapper: `zabbix_sender` and external active agents | Published |
+| 12203 | n/a | n/a | n/a | Was MySQL in the 7.0 edition | Retired: the DB is never published, use `scripts/toolbox.sh` inside the pod |
+| 12204 | TCP | n/a | n/a | Was the core agent | Reserved |
+| 12205-12207 | TCP | n/a | n/a | Were target agents A, B, C | Reserved: targets are reached on `zbx-net`, no host ports |
+| 12208 | TCP | proxy | 10051 | Passive-proxy variant only | Reserved (the lab proxies are active and publish nothing) |
+| 12209 | TCP | `zbx-webhook-sink` | 8090 | View received webhook payloads | Published |
+| 12210 | UDP | `zbx-snmptraps` | 1162 | SNMP trap lab | Optional lab (`scripts/start.sh --with snmptraps`) |
+| 12211 | TCP | `zbx-java-gateway` | 10052 | Java gateway lab | Reserved, not published: `zbx-server` reaches the gateway on `zbx-net` (`scripts/start.sh --with java`) |
+| 12212 | TCP | `zbx-upg-web` | 8080 | Upgrade rehearsal frontend (pod `zbx-upg`, module 11), <http://127.0.0.1:12212> | Optional lab (`labs/upgrade/upgrade-lab.sh start`) |
+| 12213-12220 | TCP | n/a | n/a | Capstone, failure drills, integrations | Capstone |
 
-[Go to TOC](#table-of-contents)
+[↑ Back to TOC](#table-of-contents)
 
 ## Guidance
 
-- Keep internal container ports on their vendor defaults unless a lab explicitly teaches changing them.
-- Publish only the ports learners need from the host.
-- If a new service is added later, use one of the reserved ports instead of reusing an existing allocation.
+- Internal container ports keep vendor defaults unless a lab teaches changing them.
+- The Zabbix web image already uses 8080, 8081 and 8443 inside the pod, so the webhook sink listens on 8090.
+- The upgrade rehearsal pod `zbx-upg` is separate from `zbx-core`, so it can run at the same time; its frontend is the only port it publishes.
+- The database port 3306 is never published. Containers in the pod reach it on `127.0.0.1:3306`; learners use the toolbox container.
+- Publish only what learners need from the host. New services take a reserved port rather than reusing an allocation.
+- Check the port registry in the workspace repo manager before claiming ports outside this range.
 
-[Go to TOC](#table-of-contents)
+[↑ Back to TOC](#table-of-contents)
 
 ---
 
-This page is part of the Zabbix From Beginner to Expert course.
-
-Course content is licensed under [CC BY-NC-SA 4.0](../LICENSE.md).
+© 2026 UncleJS — Licensed under [AGPL-3.0-or-later](https://www.gnu.org/licenses/agpl-3.0.txt)

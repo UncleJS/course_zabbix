@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 UncleJS
+#
+# "Noisy" target for trigger labs: the official agent 2 image plus stress-ng.
+#   podman exec zbx-target-c stress-ng --cpu 1 --timeout 120s
+FROM docker.io/zabbix/zabbix-agent2:alpine-8.0.0
+LABEL io.course-zabbix=true \
+      org.opencontainers.image.title="zbx-target-noisy" \
+      org.opencontainers.image.licenses="AGPL-3.0-or-later"
+USER root
+RUN apk add --no-cache stress-ng
+USER 1997

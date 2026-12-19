@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 UncleJS
+#
+# Webhook sink: logs every request it receives as one JSON line (podman logs
+# zbx-webhook-sink) and shows the last 50 on http://127.0.0.1:12209/.
+# Image built by scripts/build.sh from containers/webhook-sink/.
+
+[Unit]
+Description=Zabbix course lab webhook sink (zbx-webhook-sink)
+
+[Container]
+ContainerName=zbx-webhook-sink
+Image=localhost/zbx-webhook-sink:latest
+Pull=never
+Pod=zbx-core.pod
+Label=io.course-zabbix=true
+Environment=SINK_PORT=8090
+HealthCmd=python3 -c "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8090/healthz',timeout=3)"
+HealthInterval=15s
+HealthRetries=5
+
+[Service]
+Restart=on-failure

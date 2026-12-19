@@ -1,30 +1,24 @@
-# Environment files
+# Environment files (real credentials never live in git; the lab uses Podman secrets)
 .env
 .env.*
-.env.example
+*.secret.env
+
+# Local secret material
+secrets/
+credentials/
+*.key
+*.pem
+*.psk
 
 # Local overrides
 *.local
 *.override
-
-# Secrets and credentials
-secrets/
-credentials/
-**/*secret*
-**/*credential*
-**/*password*
-**/*passwd*
-**/*token*
-**/*apikey*
-**/*api-key*
-**/*private-key*
-**/*client-secret*
 
 # Common generated files
 *.log
 *.tmp
 *.swp
 
-# Python cache if API examples are added later
+# Python cache (webhook sink, API examples)
 __pycache__/
 *.pyc

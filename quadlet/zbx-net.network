@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 UncleJS
+#
+# Lab network: the core pod, the targets, proxies and optional components share it.
+# Containers resolve each other by name (aardvark-dns); the pod answers as zbx-server.
+
+[Unit]
+Description=Zabbix course lab network (zbx-net)
+
+[Network]
+NetworkName=zbx-net
+Subnet=10.89.120.0/24
+Gateway=10.89.120.1
+Label=io.course-zabbix=true
